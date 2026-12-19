@@ -69,5 +69,54 @@ python profile.py --file sample/demo.txt --me 牛牛
 - 数据全程留在本机，脚本无任何网络请求。 / Data stays on your machine; the script makes no network calls.
 
 ## License
+chat-profile — Six-Dimension Personal Chat Profile
+Extract your own messages from exported plain-text chat logs, run six-dimension statistical analysis, and generate profile data + a Markdown report. Fully local — no decryption, no network, no data upload.
 
+Six Dimensions
+Dimension	Output
+1. Style	avg sentence length, short-sentence ratio, question ratio, exclamations, emoji
+2. Topics	jieba top-50 words (stopwords removed)
+3. Timing	hourly distribution, weekday distribution, peak hours
+4. Habits	initiation rate, quick-reply rate, urging words, openers
+5. Emotion & Decisions	positive/negative word frequency, tone, decision words, hedges
+6. Business Focus	ranked hits across six categories: client / contract / quote / product / tech / management
+Only hard metrics are computed. Feed the generated JSON to an LLM for the actual personality interpretation.
+
+Install
+bash
+
+pip install jieba
+Only dependency is jieba; everything else is stdlib. Python 3.8+.
+
+Usage
+bash
+
+python profile.py --file chatlog.txt --me YourName
+Argument	Description
+--file	chat log path (required)
+--me	your name, matched as a substring of sender (required)
+--fmt	auto/txt/csv/json, auto-detected by default
+--out	Markdown report output path
+--json-out	JSON data output path
+Outputs two files: <name>_画像.md (human-readable) and <name>_画像.json (for AI).
+
+Supported Formats
+Auto-detects TXT / CSV / JSON:
+
+JSON: message array; fields auto-detected as sender/from/nickname, time/timestamp, content/message/text; supports a {"messages":[...]} wrapper.
+CSV: requires a header, e.g. time,sender,content.
+TXT: each line is time nickname: content or nickname time: content; also works with logs produced by WeChat export tools.
+Use --fmt to override auto-detection if recognition fails.
+
+Example
+bash
+
+python profile.py --file sample/demo.txt --me YourName
+Notes
+Only your messages are profiled; if the other party's messages are present, initiation and quick-reply rates are also computed.
+Name matching is substring-based — use a unique nickname to avoid false matches.
+Urging / emotion / business lexicons live in lexicon.py — customize them for your domain.
+Data stays on your machine; the script makes no network calls.
+License
 MIT
+ 
